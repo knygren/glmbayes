@@ -19,8 +19,9 @@
 ##   5. rNormal_Gamma_prior() returns both a coefficient block (joint normal)
 ##      and an (untruncated) InverseGamma dispersion column.
 ##   6. rIndependent_Normal_Gamma_prior() returns both a coefficient block
-##      and a *truncated* InverseGamma dispersion column, matching a real
-##      dIndependent_Normal_Gamma() fit's disp_lower/disp_upper exactly.
+##      and an InverseGamma dispersion column. A fit with max_disp_perc < 1
+##      keeps draws inside disp_lower/disp_upper; the default
+##      max_disp_perc = 1 fit uses the open window.
 ##   7. rBeta_prior() draws each coefficient independently from
 ##      Beta(shape1, shape2), including for multi-parameter beta.
 ##   8. params overrides rownames(prior_list$mu); both fall back to "V1",
@@ -132,11 +133,15 @@ test_that("rIndependent_Normal_Gamma_prior() truncates dispersion exactly like a
 
   fit <- lmb(
     mpg ~ c_wt + c_cyl,
-    dIndependent_Normal_Gamma(mu = ps$mu, Sigma = ps$Sigma, shape = ps$shape_ING, rate = ps$rate),
+    dIndependent_Normal_Gamma(
+      mu = ps$mu, Sigma = ps$Sigma, shape = ps$shape_ING, rate = ps$rate,
+      max_disp_perc = 0.99
+    ),
     data = mt, n = 200L, verbose = FALSE, use_parallel = FALSE
   )
   pl <- fit$pfamily$prior_list
   expect_true(is.numeric(pl$disp_lower) && is.numeric(pl$disp_upper))
+  expect_true(is.finite(pl$disp_lower) && is.finite(pl$disp_upper))
 
   set.seed(1)
   draws <- rIndependent_Normal_Gamma_prior(20000, pl, params = colnames(fit$coefficients))
@@ -154,6 +159,31 @@ test_that("rIndependent_Normal_Gamma_prior() truncates dispersion exactly like a
   ## the coefficient+dispersion draws simulate_prior.glmb() currently
   ## builds by hand.
   expect_equal(nrow(draws), 20000L)
+})
+
+test_that("default dIndependent_Normal_Gamma() fit stores the open dispersion window", {
+  data(mtcars)
+  mt <- mtcars
+  mt$c_wt  <- as.numeric(scale(mtcars$wt, center = TRUE, scale = FALSE))
+  mt$c_cyl <- as.numeric(scale(mtcars$cyl, center = TRUE, scale = FALSE))
+  ps <- Prior_Setup(mpg ~ c_wt + c_cyl, gaussian(), data = mt, n_prior = 5)
+
+  fit <- lmb(
+    mpg ~ c_wt + c_cyl,
+    dIndependent_Normal_Gamma(
+      mu = ps$mu, Sigma = ps$Sigma, shape = ps$shape_ING, rate = ps$rate
+    ),
+    data = mt, n = 40L, verbose = FALSE, use_parallel = FALSE
+  )
+  pl <- fit$pfamily$prior_list
+  expect_equal(pl$max_disp_perc, 1)
+  expect_equal(pl$disp_lower, 0)
+  expect_equal(pl$disp_upper, Inf)
+
+  set.seed(1)
+  draws <- rIndependent_Normal_Gamma_prior(2000, pl, params = colnames(fit$coefficients))
+  expect_true(all(draws$dispersion > 0))
+  expect_true(all(is.finite(draws$dispersion)))
 })
 
 test_that("rBeta_prior() draws each coefficient independently from Beta(shape1, shape2)", {

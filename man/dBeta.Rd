@@ -146,7 +146,9 @@ This formulation parallels classical Normal-Gamma models and is compatible with 
 \item \strong{\code{dIndependent_Normal_Gamma()}}: Similar to \code{dNormal_Gamma()}, but assumes independence between the
 coefficient and precision priors. This structure is useful for models where prior independence is desired
 or analytically convenient. With \code{\link[glmbayesCore]{Prior_Setup}} on a Gaussian model, pass \code{shape_ING} as
-the \code{shape} argument (see Details above).
+the \code{shape} argument (see Details above). The default
+\code{max_disp_perc = 1} samples the full dispersion support. Pass a
+value in \eqn{(0.5, 1)} to truncate that support.
 }
 
 Each \code{pfamily} object includes:

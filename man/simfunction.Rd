@@ -80,7 +80,7 @@ Elements include:
 \item{\code{Envelope}}{\code{NULL}; envelope diagnostics are not returned by this function.}
 \item{\code{loglike}}{\code{NULL}; placeholder for log-likelihood values.}
 \item{\code{weight_out}}{Numeric vector of per-draw weights returned by the C++ routine.}
-\item{\code{sim_bounds}}{List with \code{low} and \code{upp}, the dispersion bounds used by the shared envelope.}
+\item{\code{sim_bounds}}{List with \code{low} and \code{upp}, the dispersion bounds used for sampling. The default window is \code{low = 0} and \code{upp = Inf}.}
 \item{\code{offset2}}{Offset vector used internally (copy of input or a zero vector).}
 }
 }
@@ -126,10 +126,19 @@ this is a conjugate prior distribution. Standard simulation procedures for gamma
 multivariate normal distributions are utilized
 (Raiffa and Schlaifer 1961; Lindley and Smith 1972).
 \item \strong{\code{rindepNormalGamma_reg()}}: Produces iid draws for regression coefficients
-and the dispersion parameter in models with independent Normal and truncated Gamma priors.
-This is a non-conjugate specification but can still be sampled using accept-reject procedures
-based on an enveloping approach (see vignette
+and the dispersion parameter in models with independent Normal and Gamma priors.
+This is a non-conjugate specification. The default sampler draws the
+precision margin in one dimension and then draws the coefficients given
+that precision (see vignette
 (Nygren 2025)).
+\code{options(glmbayesCore.ing_sampler = "envelope")} selects the earlier
+multivariate envelope sampler. \code{options(glmbayesCore.ing_truncate)}
+selects \code{"package"}, \code{"caller"}, or \code{"none"}. The default
+package window follows \code{prior_list$max_disp_perc}: the default
+value \code{1} uses the full support \eqn{(0, \infty)}, and a value
+below \code{1} truncates that support. Untruncated sampling is
+available only for \code{"phi1d"}. The envelope sampler needs a finite
+window, so it requires \code{max_disp_perc < 1} or finite caller bounds.
 \item \strong{\code{rGamma_reg()}}: Simulates dispersion parameters for Gaussian and Gamma families
 using either standard gamma sampling or accept-reject methods based on likelihood
 subgradients (Chen 1979; Nygren 2025).

@@ -9,7 +9,7 @@ dIndependent_Normal_Gamma(
   Sigma,
   shape,
   rate,
-  max_disp_perc = 0.99,
+  max_disp_perc = 1,
   disp_lower = NULL,
   disp_upper = NULL
 )
@@ -30,12 +30,13 @@ When taking defaults from \code{\link[glmbayesCore]{Prior_Setup}}, use \code{ps$
 use \code{ps$rate}; for \code{\link[glmbayesCore]{dGamma}()} with fixed \code{beta}, prefer \code{ps$rate_gamma}
 when that field is non-\code{NULL} (see Details).}
 
-\item{max_disp_perc}{Specifies the percentile used to truncate the posterior dispersion
-distribution when constructing the envelope for accept-reject sampling. This determines
-the lower and upper bounds for the dispersion (\eqn{\sigma^2}) used in the simulation. A value of 0.99
-corresponds to using the central 98 percent of the posterior dispersion mass (i.e., excluding
-the outer 1 percent in each tail). Smaller values yield tighter bounds and may improve acceptance
-rates, while larger values allow broader dispersion support but may increase envelope complexity.}
+\item{max_disp_perc}{Percentile used to set the dispersion window for
+\eqn{\sigma^2}. For \code{dGamma()}, the default remains \code{0.99}.
+For \code{dIndependent_Normal_Gamma()}, the default is \code{1}, which
+uses the full support \eqn{(0, \infty)}. A value in \eqn{(0.5, 1)}
+truncates dispersion to the corresponding central posterior mass: a
+value of \code{0.99} keeps the central 98 percent of that mass. The
+envelope sampler requires a value below \code{1}.}
 
 \item{disp_lower}{lower bound truncation for dispersion}
 
@@ -173,7 +174,9 @@ This formulation parallels classical Normal-Gamma models and is compatible with 
 \item \strong{\code{dIndependent_Normal_Gamma()}}: Similar to \code{dNormal_Gamma()}, but assumes independence between the
 coefficient and precision priors. This structure is useful for models where prior independence is desired
 or analytically convenient. With \code{\link[glmbayesCore]{Prior_Setup}} on a Gaussian model, pass \code{shape_ING} as
-the \code{shape} argument (see Details above).
+the \code{shape} argument (see Details above). The default
+\code{max_disp_perc = 1} samples the full dispersion support. Pass a
+value in \eqn{(0.5, 1)} to truncate that support.
 }
 
 Each \code{pfamily} object includes:

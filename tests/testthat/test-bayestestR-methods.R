@@ -137,12 +137,11 @@ test_that("simulate_prior.glmb() draws exactly from Beta(shape1, shape2) for dBe
 })
 
 test_that("simulate_prior.glmb() truncates the dIndependent_Normal_Gamma() dispersion prior", {
-  ## dIndependent_Normal_Gamma()'s dispersion prior is *always* two-sided
-  ## truncated in practice: rglmb()/rlmb()/glmb()/lmb() write the envelope's
-  ## actual disp_lower/disp_upper bounds back into the fitted pfamily even
-  ## when the user leaves them at their default NULL (see
-  ## rindepNormalGamma_reg() / R/simfunction.R). simulate_prior() must sample
-  ## that truncated Inverse-Gamma, not the plain (wider) untruncated one.
+  ## With max_disp_perc < 1, rglmb()/rlmb()/glmb()/lmb() write the realized
+  ## disp_lower/disp_upper bounds back into the fitted pfamily even when the
+  ## user leaves them at their default NULL. simulate_prior() must sample
+  ## that truncated Inverse-Gamma. The default max_disp_perc = 1 writes the
+  ## open window [0, Inf] instead.
   data(mtcars)
   mt <- mtcars
   mt$c_wt  <- as.numeric(scale(mtcars$wt, center = TRUE, scale = FALSE))
@@ -151,13 +150,17 @@ test_that("simulate_prior.glmb() truncates the dIndependent_Normal_Gamma() dispe
 
   fit <- lmb(
     mpg ~ c_wt + c_cyl,
-    dIndependent_Normal_Gamma(mu = ps$mu, Sigma = ps$Sigma, shape = ps$shape_ING, rate = ps$rate),
+    dIndependent_Normal_Gamma(
+      mu = ps$mu, Sigma = ps$Sigma, shape = ps$shape_ING, rate = ps$rate,
+      max_disp_perc = 0.99
+    ),
     data = mt, n = 200L, verbose = FALSE, use_parallel = FALSE
   )
 
   disp_lower <- fit$pfamily$prior_list$disp_lower
   disp_upper <- fit$pfamily$prior_list$disp_upper
   expect_true(is.numeric(disp_lower) && is.numeric(disp_upper))
+  expect_true(is.finite(disp_lower) && is.finite(disp_upper))
 
   set.seed(1)
   prior_draws <- simulate_prior(fit, n = 20000)

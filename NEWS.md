@@ -4,6 +4,9 @@
 
 * Version bump for post-CRAN **0.9.75** work. Package code matches the CRAN
   **0.9.75** release until further changes land here.
+* `dIndependent_Normal_Gamma()` follows **glmbayesCore**: the default
+  `max_disp_perc` is `1`, which samples the full dispersion support.
+  A value in `(0.5, 1)` still truncates that support.
 
 * **Internal:** `get_opencl_core_count()` now delegates to
   `opencltools::get_opencl_core_count()` (single implementation for
