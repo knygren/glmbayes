@@ -1,6 +1,6 @@
 ## mtcars: Prior_Setup() - dNormal, dNormal_Gamma, dIndependent_Normal_Gamma, dGamma
 ##
-## Uses `Prior_Setup()` with **`pwt = 0.001`** (weak prior; override defaults). Prior
+## Uses `Prior_Setup()` with the default **`pwt = 0.01`**. Prior
 ## mean **mu** uses the **full model** MLE for intercept
 ## and effects (`intercept_source` / `effects_source` = `"full_model"`) so the
 ## prior-mean penalty in `S_marg` is small and posterior variance is easier to
@@ -47,7 +47,7 @@ form <- mpg ~ c_wt + c_cyl
 fit_lm <- lm(form, data = mt, x = TRUE, y = TRUE)
 V_lm <- vcov(fit_lm)
 
-pwt=0.001
+pwt <- 0.01
 
 # Explicit full-model prior means (must match lmb() below - same ps)
 ps <- Prior_Setup(
@@ -62,7 +62,7 @@ p <- ncol(ps$x)
 pwt <- ps$PriorSettings$pwt
 V_lm_shrunk <- (1 - pwt) * V_lm
 
-cat("\n======== Prior_Setup (pwt = 0.001, Gaussian) =========\n")
+cat("\n======== Prior_Setup (pwt = 0.01, Gaussian) =========\n")
 print(ps$PriorSettings)
 cat("p =", p, "  ps$shape =", ps$shape, "  ps$shape_ING =", ps$shape_ING, "\n")
 cat(
