@@ -169,15 +169,24 @@ and the dispersion parameter in models with independent Normal and Gamma priors.
 This is a non-conjugate specification. The default sampler draws the
 precision margin in one dimension and then draws the coefficients given
 that precision (see vignette
-(Nygren 2025)).
+(Nygren 2026)).
 \code{options(glmbayesCore.ing_sampler = "envelope")} selects the earlier
-multivariate envelope sampler. \code{options(glmbayesCore.ing_truncate)}
+multivariate envelope sampler. The envelope sampler requires the implied
+prior sample size \code{n_prior} to be at most \code{n_w = sum(weights)}.
+If that option is set and \code{n_prior > n_w}, the call uses the default
+precision sampler and reports the switch with \code{message()}.
+\code{options(glmbayesCore.ing_truncate)}
 selects \code{"package"}, \code{"caller"}, or \code{"none"}. The default
 package window follows \code{prior_list$max_disp_perc}: the default
 value \code{1} uses the full support \eqn{(0, \infty)}, and a value
 below \code{1} truncates that support. Untruncated sampling is
 available only for \code{"phi1d"}. The envelope sampler needs a finite
 window, so it requires \code{max_disp_perc < 1} or finite caller bounds.
+The default precision sampler requires
+\code{shape + (sum(weights) - rank(x))/2 > 0}. This always holds with unit
+weights (including when there are more coefficients than observations);
+it can fail only when the weights sum to less than the rank of \code{x},
+in which case the call stops with an explanatory error.
 \item \strong{\code{rGamma_reg()}}: Simulates dispersion parameters for Gaussian and Gamma families
 using either standard gamma sampling or accept-reject methods based on likelihood
 subgradients (Chen 1979; Nygren 2025).
@@ -381,12 +390,12 @@ summary(out)
 \dQuote{Bayes Estimates for the Linear Model.}
 \emph{Journal of the Royal Statistical Society. Series B (Methodological)}, \bold{34}(1), 1--41.
 \ifelse{text}{doi:10.1111/j.2517-6161.1972.tb00899.x <https://doi.org/10.1111/j.2517-6161.1972.tb00899.x>}{\ifelse{latex}{\href{https://doi.org/10.1111/j.2517-6161.1972.tb00899.x}{doi:10.1111\out{\\slash{}}j.2517\out{\\-}6161.1972.tb00899.x}}{\href{https://doi.org/10.1111/j.2517-6161.1972.tb00899.x}{doi:10.1111/j.2517-6161.1972.tb00899.x}}}.\cr\cr Nygren K (2025).
-\dQuote{Independent Normal--Gamma Regression Sampler.}
-Vignette in the glmbayes R package.
-R vignette name: independent-norm-gamma.\cr\cr Nygren K (2025).
-\dQuote{Gamma Dispersion Sampling in glmbayes.}
-Vignette in the glmbayes R package.
-R vignette name: gamma-dispersion.\cr\cr Nygren K~N, Nygren L~M (2006).
+\dQuote{Core 04: Accept--Reject Sampling for Dispersion in Gamma Regression.}
+Vignette in the glmbayesCore R package.
+R vignette name: Core-04.\cr\cr Nygren K (2026).
+\dQuote{Core 05: Accept--Reject Sampling for Gaussian Regression Models with Independent Normal--Gamma Priors.}
+Vignette in the glmbayesCore R package.
+R vignette name: Core-05; implementation in Core-09.\cr\cr Nygren K~N, Nygren L~M (2006).
 \dQuote{Likelihood Subgradient Densities.}
 \emph{Journal of the American Statistical Association}, \bold{101}(475), 1144--1156.
 \ifelse{text}{doi:10.1198/016214506000000357 <https://doi.org/10.1198/016214506000000357>}{\ifelse{latex}{\href{https://doi.org/10.1198/016214506000000357}{doi:10.1198\out{\\slash{}}016214506000000357}}{\href{https://doi.org/10.1198/016214506000000357}{doi:10.1198/016214506000000357}}}.\cr\cr Raiffa H, Schlaifer R (1961).
